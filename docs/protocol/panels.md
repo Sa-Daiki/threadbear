@@ -484,3 +484,78 @@ is refused once that turn, with an error result that starts `Not ended
 yet: this turn ran into`, names each service and its page, and asks for
 an ask with that page as a link if the work needs it. Called again, it's
 taken as it is. Nothing new reaches the app: the ask is an ordinary one.
+
+## Usage history
+
+The Usage panel shows more than what's left: how many tokens each login
+has spent today, how fast, and how its limits have gone down over the
+week. `usage.stats` answers with what the runner has kept, and
+`usage.refresh` refreshes token counts and readable login limits on demand
+before returning the same `UsageStats`:
+
+```ts
+type UsageStats = {
+  generatedAt: string
+  // Whether the first read of the CLIs' transcripts has finished. Until it
+  // has, `tokens` is partial and the app says so.
+  ready: boolean
+  // Per login, the hours it spent anything in, oldest first. Each hour is
+  // [startMs, input, output, cacheRead, cacheWrite]: startMs is the start
+  // of the hour (UTC, so the app buckets days in its own time zone).
+  // Claude's input excludes cache reads and writes; Codex's input excludes
+  // its cached input (counted as cacheRead).
+  tokens: { accountId: string, hours: [number, number, number, number, number][] }[]
+  // Per login, readings of its 5-hour and weekly windows over time, oldest
+  // first: [atMs, remainingPercent]. A sample is kept when a window moves
+  // by half a point or more, at a reset, and at least every 30 minutes
+  // while readings keep coming, so a flat line still has points. A model's
+  // own week ("Weekly Fable") is kept too, as `weekly_model` with the
+  // window's `title`, one entry per title, after the main two. An app
+  // matches it to the window by kind and title, and skips kinds it
+  // doesn't know.
+  limits: { accountId: string, kind: "five_hour" | "weekly" | "weekly_model", title?: string, samples: [number, number][] }[]
+  // Optional (absent on older runners, or when no login has API spend).
+  // Per login, hourly estimated USD spend and tokens by upstream provider
+  // and model, oldest first: [startMs, provider, model, costUsd, totalTokens].
+  // `startMs` is the start of the UTC hour, so the app buckets today and
+  // the last 7, 30 or 90 days in its own time zone, as it does for `tokens`.
+  spend?: { accountId: string, hours: [number, string, string, number, number][] }[]
+}
+```
+
+- **Tokens and spend** come from the CLIs' own transcripts, not just Threadbear's
+  threads, so turns run in a terminal or another app count too: Claude's
+  `<configDir>/projects/**/*.jsonl` (assistant lines, each message id
+  counted once at its biggest, as Claude Code writes a message several
+  times while it streams), Codex's `<configDir>/sessions` and
+  `archived_sessions` (`token_count` events, the difference between one
+  total and the last), and OpenCode's `$XDG_DATA_HOME/opencode/opencode.db`
+  (`~/.local/share/opencode/opencode.db` by default, opened read-only;
+  assistant steps' tokens, provider, model and estimated USD cost from
+  `session_message` on OpenCode 2 or `message` on 1, never credentials or
+  prompt text), Grok's `<configDir>/sessions/*/*/usage.json` (each ended
+  turn's counts and `endedAt`, once; its input less what it read from and
+  wrote to the cache), and Antigravity's conversation files in
+  `<gemini home>/antigravity-acp/conversations` and
+  `antigravity-cli/conversations` (SQLite, one `gen_metadata` row per model
+  call: its time and its input, output and cache-read counts, from a
+  protobuf with no published schema, so a row that doesn't add up as
+  Antigravity 1.4's do is left out; `runner/src/token-tally-acp.ts`). A
+  conversation file is opened as one nobody is changing, which creates
+  nothing beside it, unless rows are still in its write-ahead log; then it
+  is opened read-only the ordinary way, which makes SQLite's `-shm` file
+  if the agent left none. Cursor's tokens aren't counted: it keeps nothing
+  readable. The runner reads only what's new since its last
+  look, once a minute, and keeps the hourly totals and where it got to in
+  each file in `<data dir>/token-tally.json`, so a restart doesn't read
+  everything again. The first read goes back 91 days and takes a while
+  (`ready: false` until it's done). Hours older than 92 days are dropped.
+  A `token-tally.json` kept for fewer days (15, before 9 Dec 2026) is read
+  again from scratch, so the Usage panel's 90 days fill in at once.
+  `THREADBEAR_TOKEN_TALLY=off` turns the reading off (dev runners and the
+  e2e tests set it): `tokens` stays empty and `ready` false.
+- **Limit readings** are whatever `accounts.updated` would show, sampled
+  as above into `<data dir>/usage-history.json`, kept for 8 days.
+- A draining runner (Handovers) keeps neither file: both are the new
+  runner's to write.
+

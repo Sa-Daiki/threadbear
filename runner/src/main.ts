@@ -345,7 +345,7 @@ async function main(): Promise<void> {
   // Token Stats' limits.json as a baseline, plus what the threads' own
   // turns report; the registry puts it on every account.
   // What each login shows over time, and its tokens by the hour, for the
-  // Usage panel's charts (docs/protocol/settings.md, "Usage history").
+  // Usage panel's charts (docs/protocol/panels.md, "Usage history").
   const usageHistory = new UsageHistory({ dataDir: cfg.home, clock: realClock, log });
   const sharedScope = cfg.sync.enabled && cfg.sync.url ? crypto.createHash('sha256').update(cfg.sync.url).digest('hex') : undefined;
   const usage = new UsageStore({ limitsFile: cfg.tokenStatsLimitsFile, dataDir: cfg.home, clock: realClock, log, history: usageHistory, sharedScope });

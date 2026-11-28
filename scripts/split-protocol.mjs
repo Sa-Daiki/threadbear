@@ -46,7 +46,7 @@ export const FILES = [
   {
     file: 'settings',
     title: 'Agents, settings and pools',
-    sections: ['ACP agents', 'Settings and models', 'Standing instructions', 'Shared memory', 'Explain', 'Usage history', 'Pools'],
+    sections: ['ACP agents', 'Settings and models', 'Standing instructions', 'Shared memory', 'Explain', 'Pools'],
   },
   { file: 'hibernation', title: 'Hibernating', sections: ['Hibernate in words', 'Or if inbox empties'] },
   {
@@ -73,7 +73,7 @@ export const FILES = [
   },
   { file: 'patches', title: 'Patches', sections: ['Patches', 'The Convex panel'] },
   { file: 'trust', title: "Trusting a repo's patches and a folder's hooks", sections: ["Trusting a repo's patches", "Trusting a folder's Claude Code hooks"] },
-  { file: 'panels', title: 'Highlights, panels and connectors', sections: ['Highlights', 'Worktrees', 'Showing panels', 'The Browser panel', 'Pull requests', 'Connectors'] },
+  { file: 'panels', title: 'Highlights, panels and connectors', sections: ['Highlights', 'Worktrees', 'Showing panels', 'The Browser panel', 'Pull requests', 'Connectors', 'Usage history'] },
   { file: 'projects', title: 'Projects and schedules', sections: ['Projects', 'Tasks', 'Notion task boards', 'Schedules', 'Recipes'] },
   { file: 'coordinators', title: 'Project coordinators', sections: ['Project coordinators'] },
   { file: 'runners', title: "Other runners' threads and sharing", sections: ["Other runners' threads", "Other runners' threads through the backend", 'Asking another runner', 'Sharing'] },
