@@ -2102,7 +2102,7 @@ models have it comes from Codex's own model list, so the switch only shows for
 those. On the new-thread page it's for that one thread, not every new thread
 after it. Agents can't turn it on for a thread they start.
 
-OpenCode, Cursor and Grok, and other agent CLIs that speak the Agent Client
+OpenCode, Cursor, Grok and Devin, and other agent CLIs that speak the Agent Client
 Protocol, get threads of their own too. If one is installed and logged in
 it turns up as a login and a pool, with its models in the picker. In the model picker, pools sit across the top, the chosen pool's providers down
 the left, and that provider's models on the right (search looks across
@@ -2115,8 +2115,11 @@ When any login isn't in a pool, a **No pool**
 tab appears after a divider so you can still pick its models and pin the thread
 directly to it (or choose a specific login from the inline pills at the foot,
 which stay on one row with `+N` to expand when a pool has many logins). OpenCode's
-free models work with no login; Cursor needs `agent login` first, and Grok
-`grok login`.
+free models work with no login; Cursor needs `agent login` first, Grok
+`grok login` and Devin `devin auth login` (Devin's CLI is `brew install --cask
+devin-cli`; its models, SWE-2.1 among them, are the ones your Devin plan offers).
+A Devin thread that has to ask runs read-only, as a Cursor one does: choose Full
+access for it to change files.
 Gemini on a Google AI plan (Pro or Ultra) runs through Google's own
 Antigravity agent. The `agy` command (Google's Antigravity CLI, which
 installs to `~/.local/bin/agy`) is found by itself, and on Ultra it also

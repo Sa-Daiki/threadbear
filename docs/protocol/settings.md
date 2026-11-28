@@ -8,16 +8,18 @@ Agents that speak the [Agent Client Protocol](https://agentclientprotocol.com)
 (runner/src/adapters/acp/) run as one process per live thread, over stdio.
 Where one's CLI isn't installed and logged in, no account or pool of its
 appears. `runner.json`'s `cursorPath`,
-`opencodePath`, `grokPath` and `antigravityPath` set a binary by hand; otherwise each is found
-where it installs (Antigravity: `~/.local/bin/agy`, `agy` on the PATH on a Mac, or an `agy_acp_server.par` on the PATH, the first signed in, as the file a link leads to).
+`opencodePath`, `grokPath`, `antigravityPath` and `devinPath` set a binary by hand; otherwise each is found
+where it installs (Antigravity: `~/.local/bin/agy`, `agy` on the PATH on a Mac, or an `agy_acp_server.par` on the PATH, the first signed in, as the file a link leads to; Devin: `~/.local/bin/devin`, Homebrew's `/opt/homebrew/bin/devin` or a `devin` on the PATH).
 
 - **One login each**, per machine, ids `opencode-main`, `cursor-main`,
-  `grok-main` (signed in: `~/.grok/auth.json` exists, never opened) and
+  `grok-main` (signed in: `~/.grok/auth.json` exists, never opened),
   `antigravity-main` (signed in: `$GEMINI_HOME/antigravity-acp/acp_token.json`
   for a `.par`, or `$GEMINI_HOME/antigravity-cli/cache/onboarding.json`
   for `agy`, `~/.gemini` by default, exists, never opened; `agy` keeps its
   token in the Keychain, so a turn or `agy usage --json` refused for its
-  sign-in counts it signed out, as a refused Codex one does). No
+  sign-in counts it signed out, as a refused Codex one does) and
+  `devin-main` (signed in: `~/.local/share/devin/credentials.toml` exists,
+  never opened). No
   usage readings, so a pool can't move a thread by room.
 - **Which program.** The process must say it's that agent in `initialize`, or
   the thread doesn't start. `agent` is a generic name: a file only counts as
@@ -26,7 +28,18 @@ where it installs (Antigravity: `~/.local/bin/agy`, `agy` on the PATH on a Mac, 
   `agy_acp_server.par` (with the `localharness_external` beside it) or the
   Antigravity CLI `agy` (run as `agy acp`) must be signed by Google (team
   `EQHXZ8M8AV`, checked with `codesign` on a Mac), and it must call itself
-  `antigravity-acp` or `Antigravity ACP Server`.
+  `antigravity-acp` or `Antigravity ACP Server`. `devin` is a generic name
+  too, so the process must offer the `devin-browser` login method or call
+  itself Devin.
+- **Devin's modes.** `devin acp` has Code, Smart, Ask, Plan and Bypass. Code
+  writes files without asking (tried on 3000.15.14, 28 Nov 2026) and its own
+  rules can approve more, so, as with Cursor, a thread that must ask runs in
+  Ask, which is read-only, Plan in Plan, and only Full access gets Bypass. A
+  Devin coordinator stays in Ask even then. Each model's effort is part of its
+  id (`swe-2-1-low` to `swe-2-1-max`), not a separate option, so Devin lists
+  none. Threadbear's own tools reach it over HTTP MCP as for every ACP agent
+  (tried: `end_turn` works); the extra stdio servers (Agent Archive) aren't
+  given to it yet, as that isn't tried on Devin.
 - **Asking.** Every tool comes to the runner first. OpenCode gets `*: ask` as
   inline config, with `OPENCODE_DISABLE_PROJECT_CONFIG=1` (and 2's
   `OPENCODE_CONFIG_PROJECT_DISABLE=1`), `OPENCODE_CONFIG` blanked, a config
