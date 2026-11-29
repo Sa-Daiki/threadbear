@@ -2311,6 +2311,27 @@ test('OpenCode: models probe per-model thought_level options and turns apply and
   assert.deepEqual(sets().at(-1), { effort: 'default' });
 });
 
+test('Devin: models list each one\'s own effort levels, and a turn sets the level and puts back the model\'s own', async () => {
+  const r = rig({ mode: 'full', agent: ACP_AGENTS.devin, env: { FAKE_ACP_NAME: 'Devin', FAKE_ACP_DEVIN_EFFORTS: '1' }, opts: { model: 'fake/one', effort: 'xhigh' } });
+  const models = await r.adapter.models(r.account);
+  assert.deepEqual(models, [
+    { id: 'fake/one', model: 'fake/one', title: 'Fake One', effortLevels: ['low', 'medium', 'high', 'xhigh', 'max'], defaultEffort: 'medium' },
+    { id: 'fake/two', model: 'fake/two', title: 'Fake Two' },
+  ]);
+  // The runner keeps what models() found on the login, as it does for every one.
+  r.account.models = models;
+  const before = r.log().length;
+  const s = r.start();
+  await turn(r, s, 'hello');
+  const sets = () => r.log().slice(before).flatMap((l) => (l.set ? [l.set] : []));
+  assert.deepEqual(sets().filter((x) => !Object.hasOwn(x as object, 'mode')), [{ model: 'fake/one' }, { effort: 'xhigh' }]);
+  assert.ok(r.outputs.some((o) => o.kind === 'effort' && o.level === 'xhigh'));
+  // Devin has no "default" option, so Default goes back to the model's own level.
+  await s.setEffort(undefined);
+  await turn(r, s, 'hello');
+  assert.deepEqual(sets().at(-1), { effort: 'medium' });
+});
+
 
 test("model back to Default with no account default: the agent's first model, never an empty model", async () => {
   const r = rig({ mode: 'full', opts: { model: 'fake/two' } });
