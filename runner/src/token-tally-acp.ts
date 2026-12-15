@@ -1,5 +1,5 @@
 // What Grok and Antigravity (Gemini) keep about the tokens their turns spent,
-// read for the token tally (token-tally.ts; docs/protocol/settings.md, "Usage
+// read for the token tally (token-tally.ts; docs/protocol/panels.md, "Usage
 // history"). Neither says it over ACP, so both are read from the agent's own
 // files, numbers and times only, never prompts, answers or credentials:
 //
