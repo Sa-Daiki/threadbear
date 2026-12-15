@@ -110,7 +110,7 @@ import {
 } from '../../src/pools.ts';
 
 // Independent contract constants (never imported at runtime from production).
-const MODEL_PROVIDERS: readonly Provider[] = ['claude', 'codex', 'cursor', 'opencode', 'grok', 'antigravity'];
+const MODEL_PROVIDERS: readonly Provider[] = ['claude', 'codex', 'cursor', 'opencode', 'grok', 'antigravity', 'devin'];
 const MODEL_PROVIDER_NAMES: Record<Provider, string> = {
   claude: 'Claude',
   codex: 'Codex',
@@ -118,8 +118,9 @@ const MODEL_PROVIDER_NAMES: Record<Provider, string> = {
   opencode: 'OpenCode',
   grok: 'Grok',
   antigravity: 'Gemini',
+  devin: 'Devin',
 };
-const MODEL_ACP_ACCOUNT_IDS: readonly string[] = ['cursor-main', 'opencode-main', 'grok-main', 'antigravity-main'];
+const MODEL_ACP_ACCOUNT_IDS: readonly string[] = ['cursor-main', 'opencode-main', 'grok-main', 'antigravity-main', 'devin-main'];
 const MODEL_MIN_ROOM_PERCENT = 1;
 const MODEL_UNKNOWN_WAIT_MS = 30 * 60_000;
 const MODEL_WAIT_SLACK_MS = 60_000;
